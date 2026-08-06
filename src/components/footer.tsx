@@ -90,7 +90,6 @@ export const Footer: React.FC = () => {
             >
               <Linkedin className="h-5 w-5" />
             </a>
-            */}
             <a
               href="https://twitter.com"
               target="_blank"
@@ -107,9 +106,10 @@ export const Footer: React.FC = () => {
             >
               <MessageSquare className="h-5 w-5" />
             </button>
+            */}
           </div>
           <span className="text-xs text-text-secondary/60">
-            hello@simputech.com
+            hello@getsimputech.com
           </span>
         </div>
       </div>
