@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, Clock } from "lucide-react";
 import { Card } from "../components/ui/Card";
 
@@ -9,9 +10,10 @@ interface Article {
   date: string;
   readTime: string;
   slug: string;
+  content?: string;
 }
 
-const ARTICLES_DATA: Article[] = [
+export const ARTICLES_DATA: Article[] = [
   {
     title: "Scaling Connection Pools in High-Throughput Go Services",
     excerpt: "An in-depth analysis of database connection pool configurations under peak concurrency, profiling heap allocations and optimizing GORM thread locks.",
@@ -19,6 +21,7 @@ const ARTICLES_DATA: Article[] = [
     date: "Jun 28, 2026",
     readTime: "8 min read",
     slug: "scaling-connection-pools-go",
+    content: "<p>When dealing with high-throughput microservices in Go, database connection pooling becomes a critical bottleneck. If your `maxOpenConns` is too high, the database can run out of memory or thrash. If it's too low, you'll see latency spikes as goroutines wait for available connections.</p><h3>Profiling Heap Allocations</h3><p>We recently profiled our core matching engine which processes over 10,000 requests per second. We observed significant goroutine blocking around `database/sql` internal connection locks. By reducing the idle connection timeout and increasing the `maxIdleConns` to closely match `maxOpenConns`, we virtually eliminated connection thrashing.</p><h3>Optimizing GORM</h3><p>Using GORM adds an abstraction layer that can sometimes hide performance issues. We implemented custom prepared statement caching and removed unnecessary eager loading across our critical path. The result was a 40% reduction in average query latency.</p>"
   },
   {
     title: "Architecting Self-Correcting LLM Agents for Document Queries",
@@ -27,6 +30,7 @@ const ARTICLES_DATA: Article[] = [
     date: "Jun 15, 2026",
     readTime: "12 min read",
     slug: "self-correcting-llm-agents",
+    content: "<p>Building robust AI systems requires handling the inherent non-determinism of LLMs. In our document processing pipelines, we rely on strict JSON schema outputs. However, even the best models occasionally hallucinate field names or output invalid JSON.</p><h3>The Deterministic Parsing Loop</h3><p>Our solution is a self-correcting loop. When the LLM generates a response, it is immediately parsed and validated against a Zod schema. If validation fails, the exact error message (e.g., 'missing required field: companyName') is fed back to the LLM with an instruction to correct the output.</p><h3>Automatic Retries</h3><p>By implementing this feedback loop with a maximum of 3 retries, our pipeline success rate jumped from 89% to 99.8%. We also implemented a fast-fail mechanism for structural errors that cannot be resolved automatically, alerting a human operator while the rest of the batch continues processing.</p>"
   },
   {
     title: "Zero-Downtime Blue-Green Deployments on Cloud Infrastructure",
@@ -35,6 +39,7 @@ const ARTICLES_DATA: Article[] = [
     date: "May 30, 2026",
     readTime: "6 min read",
     slug: "zero-downtime-deployments",
+    content: "<p>Deploying mission-critical applications to production should be a non-event. Our infrastructure team recently migrated our main API gateway to a strict Blue-Green deployment model on Kubernetes.</p><h3>Traffic Routing with Nginx Ingress</h3><p>We utilize Nginx Ingress controllers to manage the traffic split. When a new 'Green' environment is deployed, it receives no external traffic. We run our automated integration test suite against the internal Green service. Once tests pass, the Ingress controller configuration is updated to route 100% of traffic to the Green environment.</p><h3>Automated Rollbacks</h3><p>If the readiness or liveness probes fail within the first 5 minutes of the switch, ArgoCD automatically triggers a rollback, reverting the Ingress rule to point back to the 'Blue' environment. This provides a massive safety net for our continuous delivery pipeline.</p>"
   },
 ];
 
@@ -97,12 +102,14 @@ export const Insights: React.FC = () => {
               </div>
 
               {/* Action trigger */}
-              <div className="pt-6 mt-6 border-t border-border-subtle/50 flex items-center justify-between text-xs font-bold text-text-primary/70 group-hover:text-text-primary transition-colors">
-                <span className="flex items-center gap-1.5 cursor-pointer">
-                  <BookOpen className="h-4 w-4" />
-                  Read Full Article
-                </span>
-                <ArrowRight className="h-4 w-4 opacity-0 group-hover:opacity-100 group-hover:translate-x-1.5 transition-all duration-300 text-primary" />
+              <div className="pt-6 mt-6 border-t border-border-subtle/50">
+                <Link to={`/insights/${article.slug}`} className="flex items-center justify-between text-xs font-bold text-text-primary/70 group-hover:text-text-primary transition-colors cursor-pointer w-full">
+                  <span className="flex items-center gap-1.5">
+                    <BookOpen className="h-4 w-4" />
+                    Read Full Article
+                  </span>
+                  <ArrowRight className="h-4 w-4 opacity-0 group-hover:opacity-100 group-hover:translate-x-1.5 transition-all duration-300 text-primary" />
+                </Link>
               </div>
             </Card>
           ))}

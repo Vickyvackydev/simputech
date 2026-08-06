@@ -71,13 +71,6 @@ export function Header() {
               {item.label}
             </button>
           ))}
-          {/* Admin link for easy testing */}
-          <Link
-            to="/admin"
-            className="text-xs text-text-secondary/40 hover:text-primary transition-colors uppercase tracking-wider"
-          >
-            Admin
-          </Link>
         </nav>
 
         {/* Action CTA */}
@@ -113,13 +106,6 @@ export function Header() {
               {item.label}
             </button>
           ))}
-          <Link
-            to="/admin"
-            onClick={() => setMobileMenuOpen(false)}
-            className="text-left text-sm text-text-secondary/60 hover:text-primary transition-colors"
-          >
-            Admin Dashboard
-          </Link>
           <div className="pt-4 border-t border-border-subtle">
             <Button
               variant="primary"
