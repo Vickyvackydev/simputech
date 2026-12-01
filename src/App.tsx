@@ -8,6 +8,7 @@ function App() {
     <Routes>
       <Route path="/" element={<MainPage />} />
       <Route path="/admin" element={<AdminPage />} />
+      <Route path="/admin/*" element={<AdminPage />} />
       <Route path="/insights/:slug" element={<ArticleView />} />
       {/* Fallback redirect */}
       <Route path="*" element={<Navigate to="/" replace />} />
