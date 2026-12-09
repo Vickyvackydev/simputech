@@ -20,6 +20,7 @@ export interface Inquiry {
   fullName: string;
   company?: string;
   email: string;
+  inquiryType?: string;
   message: string;
   budget?: string;
   timeline?: string;
@@ -38,7 +39,6 @@ export const SEED_PROJECTS: Project[] = [
     result: "Reduced average API latency to under 38ms while handling 4x traffic bursts with zero downtime.",
     technologies: ["React", "Golang", "Redis", "Docker", "PostgreSQL", "Kubernetes"],
     isConfidential: false,
-    publicUrl: "https://example.com",
     imageUrl: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80",
   },
   {
@@ -51,13 +51,12 @@ export const SEED_PROJECTS: Project[] = [
     result: "Cut fuel overheads by 18% and improved on-time delivery metrics to 99.4% cross-region.",
     technologies: ["React", "TypeScript", "Node.js", "Leaflet", "WebSockets", "TailwindCSS"],
     isConfidential: false,
-    publicUrl: "https://example.com",
     imageUrl: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80",
   },
   {
     id: "proj-3",
     title: "Secure HealthRecords Interoperability Core",
-    client: "Confidential Healthcare Provider",
+    client: "Confidential Healthcare Network",
     summary: "HIPAA-compliant encrypted patient record synchronization platform for private medical networks.",
     challenge: "Siloed legacy electronic health record systems prevented instant emergency medical file synchronization.",
     solution: "Designed an end-to-end encrypted HL7/FHIR data pipeline with automated field anonymization.",
@@ -73,17 +72,23 @@ export const SEED_INQUIRIES: Inquiry[] = [
     fullName: "Marcus Vance",
     company: "Vance Technologies",
     email: "marcus@vancetech.io",
-    message: "We are looking to re-architect our cloud infrastructure and would love to discuss a case study partnership.",
+    inquiryType: "Agency / Co-Delivery Partnership",
+    message: "We are looking to re-architect our cloud infrastructure and would love to discuss an engineering partnership.",
     budget: "$25,000 - $50,000",
     timeline: "2-3 Months",
     date: new Date().toISOString(),
   },
 ];
 
-// Read Environment Variables
+// Read Environment Variables (No insecure hardcoded default passcode)
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || "";
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || "";
-export const ADMIN_PASSCODE = import.meta.env.VITE_ADMIN_PASSCODE || "simpuadmin";
+export const ADMIN_PASSCODE = import.meta.env.VITE_ADMIN_PASSCODE || "";
+
+// Optional External Links (Cal.com / Calendly & Socials)
+export const BOOKING_URL = import.meta.env.VITE_BOOKING_URL || "";
+export const LINKEDIN_URL = import.meta.env.VITE_LINKEDIN_URL || "https://www.linkedin.com/company/simputech";
+export const GITHUB_URL = import.meta.env.VITE_GITHUB_URL || "https://github.com/simputech";
 
 // Create Supabase Client if env vars exist
 export const supabase =
@@ -92,11 +97,18 @@ export const supabase =
 const STORAGE_KEY_PROJECTS = "simputech_projects_db";
 const STORAGE_KEY_INQUIRIES = "simputech_inquiries_db";
 
+// Helper: Sanitize legacy seed URLs if cached in localStorage
+const sanitizeProjects = (projects: Project[]): Project[] =>
+  projects.map((p) => ({
+    ...p,
+    publicUrl: p.publicUrl === "https://example.com" ? undefined : p.publicUrl,
+  }));
+
 // Helper: Get projects from localStorage or default seed
 const getLocalProjects = (): Project[] => {
   try {
     const data = localStorage.getItem(STORAGE_KEY_PROJECTS);
-    if (data) return JSON.parse(data);
+    if (data) return sanitizeProjects(JSON.parse(data));
   } catch (e) {
     console.error("Error loading local projects", e);
   }
@@ -150,23 +162,24 @@ export const getProjects = async (): Promise<Project[]> => {
       .order("created_at", { ascending: false });
 
     if (error || !data || data.length === 0) {
-      // If table is empty or missing, fallback to local/seed
       return getLocalProjects();
     }
 
-    return data.map((item: any) => ({
-      id: item.id,
-      title: item.title,
-      client: item.client,
-      summary: item.summary,
-      challenge: item.challenge,
-      solution: item.solution,
-      result: item.result,
-      technologies: Array.isArray(item.technologies) ? item.technologies : [],
-      isConfidential: item.is_confidential ?? false,
-      publicUrl: item.public_url || undefined,
-      imageUrl: item.image_url || undefined,
-    }));
+    return sanitizeProjects(
+      data.map((item: Record<string, unknown>) => ({
+        id: String(item.id),
+        title: String(item.title || ""),
+        client: String(item.client || ""),
+        summary: String(item.summary || ""),
+        challenge: String(item.challenge || ""),
+        solution: String(item.solution || ""),
+        result: String(item.result || ""),
+        technologies: Array.isArray(item.technologies) ? (item.technologies as string[]) : [],
+        isConfidential: Boolean(item.is_confidential ?? false),
+        publicUrl: item.public_url ? String(item.public_url) : undefined,
+        imageUrl: item.image_url ? String(item.image_url) : undefined,
+      }))
+    );
   } catch (err) {
     console.warn("Supabase connect failed, using local database fallback:", err);
     return getLocalProjects();
@@ -176,7 +189,9 @@ export const getProjects = async (): Promise<Project[]> => {
 /**
  * Save (Create or Update) a Project
  */
-export const saveProject = async (project: Omit<Project, "id"> & { id?: string }): Promise<Project> => {
+export const saveProject = async (
+  project: Omit<Project, "id"> & { id?: string }
+): Promise<Project> => {
   const newId = project.id || `proj-${Date.now()}`;
   const formattedProject: Project = {
     id: newId,
@@ -271,7 +286,6 @@ export const deleteProject = async (id: string): Promise<boolean> => {
  */
 export const uploadProjectImage = async (file: File): Promise<string> => {
   if (!supabase) {
-    // Local fallback: convert to base64 Data URL
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onloadend = () => resolve(reader.result as string);
@@ -323,25 +337,28 @@ export const getInquiries = async (): Promise<Inquiry[]> => {
 
     if (error || !data) return getLocalInquiries();
 
-    return data.map((inq: any) => ({
-      id: inq.id,
-      fullName: inq.full_name,
-      company: inq.company || undefined,
-      email: inq.email,
-      message: inq.message,
-      budget: inq.budget || undefined,
-      timeline: inq.timeline || undefined,
-      date: inq.created_at,
+    return data.map((inq: Record<string, unknown>) => ({
+      id: String(inq.id),
+      fullName: String(inq.full_name || ""),
+      company: inq.company ? String(inq.company) : undefined,
+      email: String(inq.email || ""),
+      inquiryType: inq.inquiry_type ? String(inq.inquiry_type) : undefined,
+      message: String(inq.message || ""),
+      budget: inq.budget ? String(inq.budget) : undefined,
+      timeline: inq.timeline ? String(inq.timeline) : undefined,
+      date: String(inq.created_at || new Date().toISOString()),
     }));
-  } catch (err) {
+  } catch {
     return getLocalInquiries();
   }
 };
 
 /**
- * Submit Inquiry Log
+ * Submit Inquiry Log (Supports inquiry_type column with backward-compatible fallback)
  */
-export const createInquiry = async (inquiry: Omit<Inquiry, "id" | "date">): Promise<boolean> => {
+export const createInquiry = async (
+  inquiry: Omit<Inquiry, "id" | "date">
+): Promise<boolean> => {
   const newInquiry: Inquiry = {
     ...inquiry,
     id: `inq-${Date.now()}`,
@@ -354,19 +371,31 @@ export const createInquiry = async (inquiry: Omit<Inquiry, "id" | "date">): Prom
     return true;
   }
 
-  const { error } = await supabase.from("inquiries").insert({
+  const basePayload = {
     full_name: inquiry.fullName,
     company: inquiry.company || null,
     email: inquiry.email,
-    message: inquiry.message,
+    message: inquiry.inquiryType
+      ? `[${inquiry.inquiryType}] ${inquiry.message}`
+      : inquiry.message,
     budget: inquiry.budget || null,
     timeline: inquiry.timeline || null,
+  };
+
+  const { error } = await supabase.from("inquiries").insert({
+    ...basePayload,
+    message: inquiry.message,
+    inquiry_type: inquiry.inquiryType || null,
   });
 
   if (error) {
-    console.error("Failed to insert inquiry to Supabase, saving locally:", error);
-    const current = getLocalInquiries();
-    setLocalInquiries([newInquiry, ...current]);
+    // Fallback if remote DB has not added inquiry_type column yet
+    const { error: fallbackError } = await supabase.from("inquiries").insert(basePayload);
+    if (fallbackError) {
+      console.error("Failed to insert inquiry to Supabase, saving locally:", fallbackError);
+      const current = getLocalInquiries();
+      setLocalInquiries([newInquiry, ...current]);
+    }
   }
 
   return true;

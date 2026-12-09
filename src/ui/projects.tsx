@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Lock, ExternalLink, ArrowRight, Layers, Award } from "lucide-react";
+import { Lock, ExternalLink, ArrowRight, Layers, Award, ShieldCheck } from "lucide-react";
 import { Card } from "../components/ui/Card";
 import { Modal } from "../components/ui/Modal";
 import { Button } from "../components/ui/Button";
@@ -9,22 +9,29 @@ export const Projects: React.FC = () => {
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
-  // Fetch / Load projects from Supabase / Local database
+  // Fetch projects once on mount (no aggressive 5s polling)
   useEffect(() => {
+    let isMounted = true;
     const loadProjects = async () => {
       try {
         const data = await getProjects();
-        setProjects(data);
+        if (isMounted) setProjects(data);
       } catch (err) {
         console.error("Error loading case studies:", err);
       }
     };
 
     loadProjects();
-    const interval = setInterval(loadProjects, 5000); // Sync database changes every 5 seconds
-
-    return () => clearInterval(interval);
+    return () => {
+      isMounted = false;
+    };
   }, []);
+
+  const handleDiscussSimilar = () => {
+    setSelectedProject(null);
+    const elem = document.getElementById("contact");
+    elem?.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
     <section id="projects" className="py-24 relative z-10 bg-gradient-to-b from-transparent to-[#080B15]">
@@ -38,7 +45,7 @@ export const Projects: React.FC = () => {
             Engineered to Solve Hard Problems
           </h2>
           <p className="text-text-secondary text-sm md:text-base leading-relaxed">
-            A selection of platforms and services designed for technical performance, reliability, and business impact.
+            Production systems and platforms architected for technical throughput, high availability, and measurable business ROI across domestic and international clients.
           </p>
         </div>
 
@@ -50,23 +57,30 @@ export const Projects: React.FC = () => {
               className="flex flex-col justify-between h-full group"
               glowColor={project.isConfidential ? "secondary" : "primary"}
             >
-              {/* Layout splits into top info and bottom stacks */}
               <div className="space-y-6">
-                {/* Visual Header (Screenshot vs Confidential Mark) */}
+                {/* Visual Header (Screenshot vs NDA Architecture Header) */}
                 {project.isConfidential ? (
-                  <div className="h-48 rounded-xl bg-background border border-border-subtle/50 flex flex-col items-center justify-center p-6 text-center">
-                    <Lock className="h-10 w-10 text-secondary mb-3 animate-pulse" />
-                    <span className="text-sm font-bold text-text-primary mb-1">🔒 Confidential Client</span>
+                  <div className="h-48 rounded-xl bg-background border border-border-subtle/50 flex flex-col items-center justify-center p-6 text-center relative overflow-hidden">
+                    <div className="h-11 w-11 rounded-full bg-secondary/10 border border-secondary/25 flex items-center justify-center mb-3">
+                      <Lock className="h-5 w-5 text-secondary" />
+                    </div>
+                    <span className="text-sm font-bold text-text-primary mb-1">
+                      NDA-Protected Enterprise Deployment
+                    </span>
                     <p className="text-xs text-text-secondary max-w-xs leading-relaxed">
-                      Due to client confidentiality agreements, project visuals cannot be shared publicly.
+                      Client identity and UI screenshots are protected under NDA. Sanitized system architecture and benchmark outcomes are available below.
                     </p>
                   </div>
                 ) : (
                   <div className="h-48 rounded-xl overflow-hidden bg-background border border-border-subtle/50 relative group-hover:border-primary/20 transition-all duration-300">
                     <img
-                      src={project.imageUrl || "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80"}
+                      src={
+                        project.imageUrl ||
+                        "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80"
+                      }
                       alt={project.title}
-                      className="w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-500"
+                      loading="lazy"
+                      className="w-full h-full object-cover opacity-65 group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent opacity-60" />
                   </div>
@@ -80,7 +94,7 @@ export const Projects: React.FC = () => {
                     </span>
                     {project.isConfidential && (
                       <span className="px-2 py-0.5 rounded bg-secondary/15 text-[9px] text-secondary font-semibold border border-secondary/20">
-                        Secure
+                        NDA Protected
                       </span>
                     )}
                   </div>
@@ -112,22 +126,21 @@ export const Projects: React.FC = () => {
                 </div>
 
                 <div className="pt-4 border-t border-border-subtle/50 flex items-center justify-between">
-                  {!project.isConfidential ? (
-                    <button
-                      onClick={() => setSelectedProject(project)}
-                      className="inline-flex items-center text-xs font-bold text-primary group/btn cursor-pointer"
-                    >
-                      <span>Explore Case Study</span>
-                      <ArrowRight className="ml-1.5 h-3.5 w-3.5 group-hover/btn:translate-x-1 transition-transform" />
-                    </button>
-                  ) : (
-                    <span className="text-[10px] font-semibold text-text-secondary/40 uppercase tracking-wider flex items-center gap-1">
-                      <Lock className="h-3 w-3" />
-                      Visuals Encrypted
+                  <button
+                    onClick={() => setSelectedProject(project)}
+                    className={`inline-flex items-center text-xs font-bold group/btn cursor-pointer ${
+                      project.isConfidential ? "text-secondary hover:text-violet-400" : "text-primary"
+                    }`}
+                  >
+                    <span>
+                      {project.isConfidential
+                        ? "View Sanitized Architecture"
+                        : "Explore Case Study"}
                     </span>
-                  )}
+                    <ArrowRight className="ml-1.5 h-3.5 w-3.5 group-hover/btn:translate-x-1 transition-transform" />
+                  </button>
 
-                  {!project.isConfidential && project.publicUrl && (
+                  {!project.isConfidential && project.publicUrl ? (
                     <a
                       href={project.publicUrl}
                       target="_blank"
@@ -137,6 +150,13 @@ export const Projects: React.FC = () => {
                     >
                       <ExternalLink className="h-4 w-4" />
                     </a>
+                  ) : (
+                    project.isConfidential && (
+                      <span className="text-[10px] font-semibold text-text-secondary/50 uppercase tracking-wider flex items-center gap-1">
+                        <ShieldCheck className="h-3.5 w-3.5 text-secondary" />
+                        NDA Verified
+                      </span>
+                    )
                   )}
                 </div>
               </div>
@@ -154,13 +174,19 @@ export const Projects: React.FC = () => {
         {selectedProject && (
           <div className="space-y-6 text-left">
             {/* Context Subbar */}
-            <div className="flex flex-wrap gap-4 text-xs border-b border-border-subtle pb-4 text-text-secondary">
+            <div className="flex flex-wrap items-center gap-4 text-xs border-b border-border-subtle pb-4 text-text-secondary">
               <div>
-                <span className="font-semibold text-text-primary">Client:</span> {selectedProject.client}
+                <span className="font-semibold text-text-primary">Client:</span>{" "}
+                {selectedProject.client}
               </div>
               <div>
                 <span className="font-semibold text-text-primary">Status:</span> Production Verified
               </div>
+              {selectedProject.isConfidential && (
+                <span className="px-2 py-0.5 rounded bg-secondary/15 text-[10px] text-secondary font-semibold border border-secondary/25">
+                  Sanitized NDA Overview
+                </span>
+              )}
             </div>
 
             {/* Content blocks */}
@@ -178,7 +204,7 @@ export const Projects: React.FC = () => {
               <div className="space-y-2">
                 <h4 className="text-xs font-bold uppercase tracking-widest text-primary flex items-center gap-1.5">
                   <Layers className="h-3.5 w-3.5" />
-                  Our Solution
+                  Our Architecture & Solution
                 </h4>
                 <p className="text-sm text-text-secondary leading-relaxed">
                   {selectedProject.solution}
@@ -213,9 +239,13 @@ export const Projects: React.FC = () => {
               </div>
             </div>
 
-            {/* Public Link CTA */}
-            {selectedProject.publicUrl && (
-              <div className="pt-4 flex justify-end">
+            {/* Modal Footer CTAs */}
+            <div className="pt-4 border-t border-border-subtle flex flex-wrap items-center justify-between gap-3">
+              <Button variant="outline" size="md" onClick={handleDiscussSimilar}>
+                Build a Similar System
+              </Button>
+
+              {!selectedProject.isConfidential && selectedProject.publicUrl && (
                 <a
                   href={selectedProject.publicUrl}
                   target="_blank"
@@ -227,8 +257,8 @@ export const Projects: React.FC = () => {
                     <ExternalLink className="h-4 w-4" />
                   </Button>
                 </a>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         )}
       </Modal>

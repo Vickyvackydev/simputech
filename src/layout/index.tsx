@@ -4,6 +4,7 @@ import Hero from "../ui/hero";
 import Stats from "../ui/stats";
 import Services from "../ui/services";
 import Projects from "../ui/projects";
+import Partnerships from "../ui/partnerships";
 import Process from "../ui/process";
 import TechStack from "../ui/techstack";
 import About from "../ui/about";
@@ -13,7 +14,7 @@ import Footer from "../components/footer";
 
 export const MainPage: React.FC = () => {
   return (
-    <div className="bg-background text-text-primary min-h-screen flex flex-col font-sans select-none antialiased">
+    <div className="bg-background text-text-primary min-h-screen flex flex-col font-sans antialiased">
       {/* Navigation header */}
       <Header />
 
@@ -30,6 +31,9 @@ export const MainPage: React.FC = () => {
 
         {/* Project Case Studies */}
         <Projects />
+
+        {/* Engagement & B2B Partnership Models */}
+        <Partnerships />
 
         {/* Engineering Process Horizontal/Vertical Timeline */}
         <Process />

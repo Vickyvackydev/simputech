@@ -6,7 +6,7 @@ import { Button } from "./ui/Button";
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  
+
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -20,10 +20,9 @@ export function Header() {
 
   const handleNavClick = (sectionId: string) => {
     setMobileMenuOpen(false);
-    
+
     if (location.pathname !== "/") {
       navigate("/");
-      // Wait for navigation to complete before scrolling
       setTimeout(() => {
         const elem = document.getElementById(sectionId);
         elem?.scrollIntoView({ behavior: "smooth" });
@@ -36,7 +35,8 @@ export function Header() {
 
   const navItems = [
     { label: "Services", id: "services" },
-    { label: "Projects", id: "projects" },
+    { label: "Case Studies", id: "projects" },
+    { label: "Partnerships", id: "partnerships" },
     { label: "About", id: "about" },
     { label: "Insights", id: "insights" },
     { label: "Contact", id: "contact" },
@@ -46,7 +46,7 @@ export function Header() {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled
-          ? "bg-background/80 backdrop-blur-md border-b border-border-subtle py-4"
+          ? "bg-background/85 backdrop-blur-md border-b border-border-subtle py-4"
           : "bg-transparent py-6"
       }`}
     >
@@ -61,7 +61,7 @@ export function Header() {
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center space-x-8 text-sm font-medium">
+        <nav className="hidden lg:flex items-center space-x-7 text-sm font-medium">
           {navItems.map((item) => (
             <button
               key={item.id}
@@ -73,8 +73,15 @@ export function Header() {
           ))}
         </nav>
 
-        {/* Action CTA */}
-        <div className="hidden md:block">
+        {/* Action CTAs */}
+        <div className="hidden md:flex items-center gap-3">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => handleNavClick("partnerships")}
+          >
+            Partner With Us
+          </Button>
           <Button
             variant="primary"
             size="sm"
@@ -87,7 +94,7 @@ export function Header() {
         {/* Mobile Menu Toggle */}
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
+          className="lg:hidden text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
           aria-label="Toggle menu"
         >
           {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -96,7 +103,7 @@ export function Header() {
 
       {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && (
-        <div className="md:hidden absolute top-full left-0 right-0 bg-background/95 backdrop-blur-lg border-b border-border-subtle py-6 px-8 flex flex-col space-y-5 animate-fade-in shadow-2xl">
+        <div className="lg:hidden absolute top-full left-0 right-0 bg-background/95 backdrop-blur-lg border-b border-border-subtle py-6 px-8 flex flex-col space-y-5 animate-fade-in shadow-2xl">
           {navItems.map((item) => (
             <button
               key={item.id}
@@ -106,7 +113,15 @@ export function Header() {
               {item.label}
             </button>
           ))}
-          <div className="pt-4 border-t border-border-subtle">
+          <div className="pt-4 border-t border-border-subtle flex flex-col gap-3">
+            <Button
+              variant="outline"
+              size="md"
+              className="w-full"
+              onClick={() => handleNavClick("partnerships")}
+            >
+              Partner With Us
+            </Button>
             <Button
               variant="primary"
               size="md"
