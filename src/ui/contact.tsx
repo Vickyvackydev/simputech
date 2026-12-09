@@ -6,8 +6,6 @@ import {
   CheckCircle2,
   Calendar,
   Globe2,
-  Linkedin,
-  Github,
   AlertCircle,
 } from "lucide-react";
 import { Card } from "../components/ui/Card";
@@ -15,8 +13,6 @@ import { Button } from "../components/ui/Button";
 import {
   createInquiry,
   BOOKING_URL,
-  LINKEDIN_URL,
-  GITHUB_URL,
 } from "../utils/supabase";
 
 const INQUIRY_TYPES = [
@@ -280,30 +276,6 @@ export const Contact: React.FC = () => {
                   <Phone className="h-4.5 w-4.5" />
                 </div>
                 <span>Direct WhatsApp Engineering Desk (+234)</span>
-              </a>
-
-              <a
-                href={LINKEDIN_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center space-x-3 hover:text-text-primary transition-colors group"
-              >
-                <div className="h-9 w-9 rounded-lg bg-surface border border-border-subtle flex items-center justify-center text-text-secondary group-hover:text-primary transition-colors">
-                  <Linkedin className="h-4.5 w-4.5" />
-                </div>
-                <span>SimpuTech on LinkedIn</span>
-              </a>
-
-              <a
-                href={GITHUB_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center space-x-3 hover:text-text-primary transition-colors group"
-              >
-                <div className="h-9 w-9 rounded-lg bg-surface border border-border-subtle flex items-center justify-center text-text-secondary group-hover:text-text-primary transition-colors">
-                  <Github className="h-4.5 w-4.5" />
-                </div>
-                <span>Engineering Repositories on GitHub</span>
               </a>
 
               <div className="flex items-center space-x-3 pt-2 text-xs text-text-secondary/80">

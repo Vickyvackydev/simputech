@@ -1,8 +1,7 @@
 import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Github, Linkedin, Mail, MessageSquare } from "lucide-react";
+import { Mail, MessageSquare, Phone } from "lucide-react";
 import { Modal } from "./ui/Modal";
-import { LINKEDIN_URL, GITHUB_URL } from "../utils/supabase";
 
 type LegalDocKey = "security" | "privacy" | "terms" | null;
 
@@ -158,29 +157,20 @@ export const Footer: React.FC = () => {
           </h4>
           <div className="flex space-x-3 text-text-secondary">
             <a
-              href={GITHUB_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="h-9 w-9 rounded-lg bg-surface border border-border-subtle flex items-center justify-center hover:text-text-primary hover:border-primary/40 transition-colors"
-              aria-label="GitHub"
-            >
-              <Github className="h-4.5 w-4.5" />
-            </a>
-            <a
-              href={LINKEDIN_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="h-9 w-9 rounded-lg bg-surface border border-border-subtle flex items-center justify-center hover:text-primary hover:border-primary/40 transition-colors"
-              aria-label="LinkedIn"
-            >
-              <Linkedin className="h-4.5 w-4.5" />
-            </a>
-            <a
               href="mailto:hello@getsimputech.com"
               className="h-9 w-9 rounded-lg bg-surface border border-border-subtle flex items-center justify-center hover:text-primary hover:border-primary/40 transition-colors"
               aria-label="Email SimpuTech"
             >
               <Mail className="h-4.5 w-4.5" />
+            </a>
+            <a
+              href="https://wa.me/2348127378079"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="h-9 w-9 rounded-lg bg-surface border border-border-subtle flex items-center justify-center hover:text-success hover:border-success/40 transition-colors"
+              aria-label="WhatsApp SimpuTech"
+            >
+              <Phone className="h-4.5 w-4.5" />
             </a>
             <button
               onClick={() => handleNavClick("contact")}

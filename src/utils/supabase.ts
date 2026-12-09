@@ -85,10 +85,8 @@ const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || "";
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || "";
 export const ADMIN_PASSCODE = import.meta.env.VITE_ADMIN_PASSCODE || "";
 
-// Optional External Links (Cal.com / Calendly & Socials)
+// Optional External Links (Cal.com / Calendly)
 export const BOOKING_URL = import.meta.env.VITE_BOOKING_URL || "";
-export const LINKEDIN_URL = import.meta.env.VITE_LINKEDIN_URL || "https://www.linkedin.com/company/simputech";
-export const GITHUB_URL = import.meta.env.VITE_GITHUB_URL || "https://github.com/simputech";
 
 // Create Supabase Client if env vars exist
 export const supabase =
